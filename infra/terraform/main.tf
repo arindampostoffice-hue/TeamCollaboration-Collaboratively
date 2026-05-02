@@ -10,12 +10,10 @@ terraform {
       version = "~> 5.30"
     }
   }
-/*
   backend "gcs" {
-    bucket = "synergy-terraform-state"
+    bucket = "synergy-tfstate-antigravity-495105"
     prefix = "prod"
   }
-*/
 }
 
 variable "project_id" {

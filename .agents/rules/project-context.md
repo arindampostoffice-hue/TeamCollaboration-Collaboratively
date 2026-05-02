@@ -1,51 +1,45 @@
 # Synergy Project Context
 
 ## What is Synergy
-Synergy is a unified team collaboration platform that replaces Slack + Asana + Notion
-with one connected system. Chat, tasks, docs, and decisions live in a single Work Graph.
+A unified team collaboration platform — chat, tasks, docs, decisions —
+built on Google Cloud with Spanner Graph as the canonical data store.
 
-## Architecture Overview
-- **Monorepo**: Services in `/services/`, frontend in `/web/`, infra in `/infra/`
-- **Database**: Cloud Spanner Graph as the canonical Work Graph (GQL + SQL + Vector + Full-text)
-- **Compute**: GKE Autopilot for long-running services, Cloud Run for event handlers
-- **AI**: Vertex AI + Gemini for search, summarization, Q&A, status rollups
-- **Sync**: Firestore for client-side offline replicas with real-time listeners
-- **Events**: Cloud Pub/Sub for all cross-service communication
-- **Analytics**: BigQuery via ZeroETL from Spanner change streams
-
-## GCP Configuration
+## GCP Configuration (USE THESE EXACT VALUES)
 - **Project ID**: antigravity-495105
+- **Project Number**: 311787166438
 - **Region**: us-central1
+- **Zone**: us-central1-a
 - **Spanner Instance**: synergy-instance
 - **Spanner Database**: synergy-work-graph
 - **GKE Cluster**: synergy-cluster
 - **Artifact Registry**: synergy-images
-- **Namespace**: synergy
+- **GCS Files Bucket**: synergy-files-antigravity-495105
+- **Terraform State Bucket**: synergy-tfstate-antigravity-495105
+- **K8s Namespace**: synergy
+- **Pub/Sub Topic**: work-graph-events
 
-## Technology Stack
-| Component | Technology |
-|-----------|-----------|
-| Backend services | Go 1.22 |
-| AI Gateway | Python 3.12 / FastAPI |
-| Web client | TypeScript / React / Vite |
-| API | GraphQL (gqlgen) + REST |
-| Auth | Firebase Auth (OIDC/SAML) |
-| IaC | Terraform |
-| CI/CD | Cloud Build + GitHub Actions |
-| Containers | Docker → Artifact Registry → GKE Autopilot |
+## Architecture
+- Monorepo: services in /services/, frontend in /web/, infra in /infra/
+- Database: Cloud Spanner Graph (Enterprise Plus edition)
+- Compute: GKE Autopilot for long-running services, Cloud Run for events
+- AI: Vertex AI + Gemini (Flash for routing, Pro for synthesis)
+- Sync: Firestore for client-side offline replicas
+- Events: Cloud Pub/Sub
+- Cache: Memorystore Redis
 
-## Key Conventions
-- Service names: kebab-case (e.g., `work-graph-service`)
-- Database tables: PascalCase (e.g., `Messages`, `Tasks`)
-- All services must have: `Dockerfile`, `README.md`, tests, OpenTelemetry instrumentation
-- All GCP resources defined in Terraform under `/infra/terraform/`
-- Every mutation publishes an event to Pub/Sub
-- Every API endpoint has OTEL tracing
-- Accessibility: WCAG 2.2 AA baseline on all frontend components
+## Stack
+- Backend: Go 1.22 + Python 3.12 (FastAPI)
+- Frontend: TypeScript + React + Vite + Tailwind
+- IaC: Terraform 1.8
+- CI/CD: Cloud Build + GitHub Actions
 
-## Data Model (Work Graph)
-The Work Graph is a Spanner property graph with these node types:
-Workspaces, Users, Projects, Channels, Messages, Tasks, Documents, Decisions, Files
+## Quality Gates
+- Coverage: Go ≥70%, Python ≥70%, Web ≥60%
+- Security: gosec, bandit, trivy clean
+- Accessibility: WCAG 2.2 AA, Lighthouse ≥95
+- Linting: golangci-lint, eslint, ruff, mypy strict
 
-And these edge types:
-AssignedTo, Blocks, DependsOn, BelongsTo, PromotedFrom, References, DecidedIn, Mentions, MemberOf
+## Naming Conventions
+- Services: kebab-case (e.g., work-graph-service)
+- Tables: PascalCase (e.g., Messages, Tasks)
+- All resources defined in Terraform under /infra/terraform/
