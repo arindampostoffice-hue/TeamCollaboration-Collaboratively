@@ -10,14 +10,16 @@ terraform {
       version = "~> 5.30"
     }
   }
+/*
   backend "gcs" {
     bucket = "synergy-terraform-state"
     prefix = "prod"
   }
+*/
 }
 
 variable "project_id" {
-  default = "synergy-platform-prod"
+  default = "antigravity-495105"
 }
 variable "region" {
   default = "us-central1"
@@ -64,7 +66,7 @@ resource "google_spanner_instance" "main" {
   display_name     = "Synergy Work Graph"
   config           = "regional-${var.region}"
   processing_units = 1000 # 1 node equivalent; scales up
-  edition          = "ENTERPRISE_PLUS"
+  # edition          = "ENTERPRISE_PLUS"
 }
 
 resource "google_spanner_database" "workgraph" {
@@ -161,11 +163,17 @@ resource "google_storage_bucket" "files" {
   uniform_bucket_level_access = true
   versioning { enabled = true }
   lifecycle_rule {
-    action { type = "SetStorageClass" storage_class = "NEARLINE" }
+    action {
+      type          = "SetStorageClass"
+      storage_class = "NEARLINE"
+    }
     condition { age = 90 }
   }
   lifecycle_rule {
-    action { type = "SetStorageClass" storage_class = "COLDLINE" }
+    action {
+      type          = "SetStorageClass"
+      storage_class = "COLDLINE"
+    }
     condition { age = 365 }
   }
 }

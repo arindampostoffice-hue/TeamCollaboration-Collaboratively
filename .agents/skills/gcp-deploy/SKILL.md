@@ -23,7 +23,7 @@ terraform apply plan.out
 gcloud auth configure-docker us-central1-docker.pkg.dev
 
 # Build and push (replace SERVICE_NAME)
-export REGISTRY=us-central1-docker.pkg.dev/synergy-platform-prod/synergy-images
+export REGISTRY=us-central1-docker.pkg.dev/antigravity-495105/synergy-images
 docker build -t $REGISTRY/SERVICE_NAME:latest services/SERVICE_NAME/
 docker push $REGISTRY/SERVICE_NAME:latest
 ```
@@ -47,8 +47,8 @@ kubectl logs -n synergy deployment/SERVICE_NAME
 gcloud run deploy SERVICE_NAME \
   --image=$REGISTRY/SERVICE_NAME:latest \
   --region=us-central1 \
-  --service-account=SERVICE_NAME-sa@synergy-platform-prod.iam.gserviceaccount.com \
-  --set-env-vars="PROJECT_ID=synergy-platform-prod,REGION=us-central1"
+  --service-account=SERVICE_NAME-sa@antigravity-495105.iam.gserviceaccount.com \
+  --set-env-vars="PROJECT_ID=antigravity-495105,REGION=us-central1"
 ```
 
 ## Spanner Schema Updates

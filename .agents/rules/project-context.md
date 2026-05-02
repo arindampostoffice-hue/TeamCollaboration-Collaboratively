@@ -14,7 +14,7 @@ with one connected system. Chat, tasks, docs, and decisions live in a single Wor
 - **Analytics**: BigQuery via ZeroETL from Spanner change streams
 
 ## GCP Configuration
-- **Project ID**: synergy-platform-prod
+- **Project ID**: antigravity-495105
 - **Region**: us-central1
 - **Spanner Instance**: synergy-instance
 - **Spanner Database**: synergy-work-graph

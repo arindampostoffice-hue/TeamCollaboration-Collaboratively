@@ -57,7 +57,7 @@ git clone https://github.com/YOUR_ORG/synergy-platform.git
 cd synergy-platform
 
 # 2. Set your GCP project
-export PROJECT_ID="synergy-platform-prod"
+export PROJECT_ID="antigravity-495105"
 gcloud config set project $PROJECT_ID
 
 # 3. Provision infrastructure
