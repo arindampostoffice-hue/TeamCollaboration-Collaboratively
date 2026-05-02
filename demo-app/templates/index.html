@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synergy — Team Collaboration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .tab-btn[aria-selected="true"] { border-bottom: 2px solid #3b82f6; color: #60a5fa; }
+        .focus-ring:focus { outline: 2px solid #3b82f6; outline-offset: 2px; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen font-sans selection:bg-blue-500 selection:text-white antialiased">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 px-4 py-2 rounded focus-ring z-50">Skip to main content</a>
+    
+    <header class="border-b border-gray-800 bg-gray-900/50 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400 tracking-tight">Synergy <span class="text-gray-500 text-xl font-normal tracking-normal">— Team Collaboration</span></h1>
+        </div>
+    </header>
+
+    <main id="main-content" class="max-w-5xl mx-auto px-4 py-8">
+        <!-- Tabs -->
+        <div role="tablist" aria-label="Collaboration Features" class="flex space-x-8 border-b border-gray-800 mb-8 overflow-x-auto">
+            <button role="tab" aria-selected="true" aria-controls="panel-channels" id="tab-channels" class="tab-btn pb-4 px-2 font-medium text-gray-400 hover:text-gray-200 transition-colors focus-ring" onclick="switchTab('channels')">Channels</button>
+            <button role="tab" aria-selected="false" aria-controls="panel-tasks" id="tab-tasks" class="tab-btn pb-4 px-2 font-medium text-gray-400 hover:text-gray-200 transition-colors focus-ring" onclick="switchTab('tasks')">Tasks</button>
+            <button role="tab" aria-selected="false" aria-controls="panel-decisions" id="tab-decisions" class="tab-btn pb-4 px-2 font-medium text-gray-400 hover:text-gray-200 transition-colors focus-ring" onclick="switchTab('decisions')">Decisions</button>
+        </div>
+
+        <!-- Channels Panel -->
+        <div id="panel-channels" role="tabpanel" aria-labelledby="tab-channels" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-1 glass rounded-xl p-6 shadow-xl h-fit">
+                <h2 class="text-xl font-semibold mb-4 text-white">New Message</h2>
+                <form id="msg-form" class="space-y-4" onsubmit="postData(event, '/api/messages', ['body', 'channel', 'author'], fetchMessages)">
+                    <div>
+                        <label for="msg-channel" class="block text-sm font-medium text-gray-400 mb-1">Channel</label>
+                        <input id="msg-channel" name="channel" value="general" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true">
+                    </div>
+                    <div>
+                        <label for="msg-author" class="block text-sm font-medium text-gray-400 mb-1">Author</label>
+                        <input id="msg-author" name="author" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true">
+                    </div>
+                    <div>
+                        <label for="msg-body" class="block text-sm font-medium text-gray-400 mb-1">Message</label>
+                        <textarea id="msg-body" name="body" rows="3" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors focus-ring">Send</button>
+                </form>
+            </div>
+            <div class="md:col-span-2 space-y-4">
+                <h2 class="text-xl font-semibold text-white flex justify-between items-center">
+                    Feed
+                    <button onclick="fetchMessages()" class="text-sm bg-gray-800 hover:bg-gray-700 px-3 py-1 rounded focus-ring" aria-label="Refresh Messages">Refresh</button>
+                </h2>
+                <div id="msg-list" class="space-y-4" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <!-- Tasks Panel -->
+        <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" class="hidden grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-1 glass rounded-xl p-6 shadow-xl h-fit">
+                <h2 class="text-xl font-semibold mb-4 text-white">New Task</h2>
+                <form id="task-form" class="space-y-4" onsubmit="postData(event, '/api/tasks', ['title', 'status', 'owner'], fetchTasks)">
+                    <div>
+                        <label for="task-title" class="block text-sm font-medium text-gray-400 mb-1">Title</label>
+                        <input id="task-title" name="title" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true">
+                    </div>
+                    <div>
+                        <label for="task-owner" class="block text-sm font-medium text-gray-400 mb-1">Owner</label>
+                        <input id="task-owner" name="owner" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true">
+                    </div>
+                    <div>
+                        <label for="task-status" class="block text-sm font-medium text-gray-400 mb-1">Status</label>
+                        <select id="task-status" name="status" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring">
+                            <option value="To Do">To Do</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Done">Done</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors focus-ring">Create Task</button>
+                </form>
+            </div>
+            <div class="md:col-span-2 space-y-4">
+                <h2 class="text-xl font-semibold text-white flex justify-between items-center">
+                    Backlog
+                    <button onclick="fetchTasks()" class="text-sm bg-gray-800 hover:bg-gray-700 px-3 py-1 rounded focus-ring" aria-label="Refresh Tasks">Refresh</button>
+                </h2>
+                <div id="task-list" class="space-y-4" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <!-- Decisions Panel -->
+        <div id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" class="hidden grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-1 glass rounded-xl p-6 shadow-xl h-fit">
+                <h2 class="text-xl font-semibold mb-4 text-white">Record Decision</h2>
+                <form id="dec-form" class="space-y-4" onsubmit="postData(event, '/api/decisions', ['title', 'rationale', 'decided_by'], fetchDecisions)">
+                    <div>
+                        <label for="dec-title" class="block text-sm font-medium text-gray-400 mb-1">Decision</label>
+                        <input id="dec-title" name="title" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true">
+                    </div>
+                    <div>
+                        <label for="dec-by" class="block text-sm font-medium text-gray-400 mb-1">Decided By</label>
+                        <input id="dec-by" name="decided_by" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true">
+                    </div>
+                    <div>
+                        <label for="dec-rationale" class="block text-sm font-medium text-gray-400 mb-1">Rationale</label>
+                        <textarea id="dec-rationale" name="rationale" rows="3" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus-ring" required aria-required="true"></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors focus-ring">Save</button>
+                </form>
+            </div>
+            <div class="md:col-span-2 space-y-4">
+                <h2 class="text-xl font-semibold text-white flex justify-between items-center">
+                    Log
+                    <button onclick="fetchDecisions()" class="text-sm bg-gray-800 hover:bg-gray-700 px-3 py-1 rounded focus-ring" aria-label="Refresh Decisions">Refresh</button>
+                </h2>
+                <div id="dec-list" class="space-y-4" aria-live="polite"></div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Tab logic
+        function switchTab(tabId) {
+            ['channels', 'tasks', 'decisions'].forEach(id => {
+                document.getElementById(`tab-${id}`).setAttribute('aria-selected', 'false');
+                document.getElementById(`panel-${id}`).classList.add('hidden');
+            });
+            document.getElementById(`tab-${tabId}`).setAttribute('aria-selected', 'true');
+            document.getElementById(`panel-${tabId}`).classList.remove('hidden');
+            
+            if(tabId === 'channels') fetchMessages();
+            if(tabId === 'tasks') fetchTasks();
+            if(tabId === 'decisions') fetchDecisions();
+        }
+
+        // API Helpers
+        async function postData(e, url, fields, callback) {
+            e.preventDefault();
+            const form = e.target;
+            const payload = {};
+            fields.forEach(f => payload[f] = form[f].value);
+            
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                form.reset();
+                if(form.channel) form.channel.value = 'general';
+                callback();
+            } catch(err) {
+                console.error(err);
+                alert("Failed to save. Check console.");
+            }
+        }
+
+        // Renderers
+        async function fetchMessages() {
+            const channel = document.getElementById('msg-channel').value || 'general';
+            const res = await fetch(`/api/messages?channel=${channel}`);
+            const data = await res.json();
+            const list = document.getElementById('msg-list');
+            list.innerHTML = data.length ? data.map(m => `
+                <div class="glass p-4 rounded-lg">
+                    <div class="flex items-center space-x-2 mb-2">
+                        <span class="font-bold text-blue-400">@${escapeHtml(m.author)}</span>
+                        <span class="text-xs text-gray-500 bg-gray-800 px-2 py-0.5 rounded-full">#${escapeHtml(m.channel)}</span>
+                    </div>
+                    <p class="text-gray-200">${escapeHtml(m.body)}</p>
+                </div>
+            `).join('') : '<p class="text-gray-500 italic">No messages yet.</p>';
+        }
+
+        async function fetchTasks() {
+            const res = await fetch(`/api/tasks`);
+            const data = await res.json();
+            const list = document.getElementById('task-list');
+            list.innerHTML = data.length ? data.map(t => {
+                const colors = {'To Do':'bg-gray-600', 'In Progress':'bg-yellow-600', 'Done':'bg-green-600'};
+                return `
+                <div class="glass p-4 rounded-lg flex justify-between items-center border-l-4 ${colors[t.status]?.replace('bg-', 'border-') || 'border-gray-600'}">
+                    <div>
+                        <h3 class="font-bold text-gray-100 text-lg">${escapeHtml(t.title)}</h3>
+                        <p class="text-sm text-gray-400">Owner: ${escapeHtml(t.owner)}</p>
+                    </div>
+                    <span class="text-xs ${colors[t.status] || 'bg-gray-600'} text-white px-2 py-1 rounded-full font-medium tracking-wide">${escapeHtml(t.status)}</span>
+                </div>
+            `}).join('') : '<p class="text-gray-500 italic">No tasks yet.</p>';
+        }
+
+        async function fetchDecisions() {
+            const res = await fetch(`/api/decisions`);
+            const data = await res.json();
+            const list = document.getElementById('dec-list');
+            list.innerHTML = data.length ? data.map(d => `
+                <div class="glass p-5 rounded-lg border border-purple-500/20 bg-gradient-to-br from-purple-900/10 to-transparent">
+                    <h3 class="font-bold text-purple-300 text-lg mb-2">${escapeHtml(d.title)}</h3>
+                    <p class="text-gray-300 mb-3 text-sm">${escapeHtml(d.rationale)}</p>
+                    <p class="text-xs text-gray-500 font-medium">Decided by: <span class="text-gray-400">${escapeHtml(d.decided_by)}</span></p>
+                </div>
+            `).join('') : '<p class="text-gray-500 italic">No decisions logged.</p>';
+        }
+
+        function escapeHtml(unsafe) {
+            return (unsafe || '').toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // Init
+        fetchMessages();
+    </script>
+</body>
+</html>
