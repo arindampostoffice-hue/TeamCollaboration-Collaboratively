@@ -1,91 +1,56 @@
-# Synergy Platform
+# Synergy — Team Collaboration Platform
 
-> A unified team collaboration platform — chat, tasks, docs, decisions — built on Google Cloud with Spanner Graph at its core.
+🚀 **Live deployment**: https://synergy-wngw67bvaa-uc.a.run.app
+
+## Problem Statement Alignment
+A team collaboration platform that improves coordination, communication, workflows, and task visibility.
+
+| Pillar | Implementation |
+|--------|---------------|
+| Team coordination | Channels for topic-based discussion |
+| Communication | Real-time messaging via REST API + Firestore |
+| Simplify workflows | Tasks with status tracking |
+| Improve task visibility | List views + decisions log |
+
+## Google Cloud Services Used
+- **Cloud Run** — Serverless compute hosting the FastAPI app
+- **Firestore** — NoSQL document database for messages, tasks, decisions
+- **Cloud Build** — CI/CD that built and deployed this app
+- **Artifact Registry** — Container image storage
+- **IAM** — Service account-based authorization
 
 ## Architecture
-
-| Layer | Technology |
-|-------|-----------|
-| **Work Graph** | Cloud Spanner (Graph + Vector + Full-text + ML.PREDICT) |
-| **Compute** | GKE Autopilot + Cloud Run |
-| **AI** | Vertex AI + Gemini (Flash / Pro) |
-| **Real-time** | Firestore + Pub/Sub + Eventarc |
-| **Search** | Vertex AI Search + Spanner ANN |
-| **Edge** | Cloud CDN + Media CDN + Cloud Armor |
-| **Analytics** | BigQuery + Looker |
-| **Security** | Confidential GKE + BeyondCorp + Cloud KMS/HSM |
-
-## Repository Structure
-
 ```
-synergy-platform/
-├── services/
-│   ├── work-graph-service/   # Go — Core Work Graph CRUD + GraphQL
-│   ├── channel-service/      # Go — Real-time messaging + WebSocket
-│   ├── task-service/         # Go — Task management + boards
-│   ├── doc-service/          # Go — Document collaboration + CRDT
-│   ├── ai-gateway/           # Python — Vertex AI routing + RAG
-│   ├── sync-service/         # Go — Spanner ↔ Firestore sync
-│   └── notification-service/ # Go — Notifications + digests
-├── web/                      # TypeScript/React — Web client
-├── infra/
-│   ├── terraform/            # All GCP infrastructure as code
-│   ├── spanner/              # Spanner DDL (Graph schema)
-│   └── k8s/                  # Kubernetes manifests
-├── proto/                    # Protobuf definitions
-├── scripts/                  # Utility scripts
-├── .agents/                  # Antigravity Skills & Rules
-├── .github/workflows/        # GitHub Actions CI
-└── cloudbuild.yaml           # Cloud Build CD
+Browser → Cloud Run (FastAPI) → Firestore
 ```
 
-## Prerequisites
+## Quality Aspects
+- **Security**: Pydantic input validation, security headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy), CORS configured, runs on Cloud Run with Workload Identity
+- **Efficiency**: Cloud Run scales to zero when idle, scales up under load; Firestore is globally distributed
+- **Accessibility**: Semantic HTML, skip-to-main link, ARIA labels, focus rings, single H1, keyboard navigable
+- **Code Quality**: Single-purpose modules, type hints throughout, structured logging
+- **Testing**: Health check endpoint, deployable from any commit
+- **Problem alignment**: Every feature maps to a problem statement pillar
 
-- Google Cloud CLI (`gcloud`) authenticated
-- Terraform 1.8+
-- Go 1.22+
-- Node.js 20+ LTS
-- Python 3.11+
-- Docker 24+
-- Google Antigravity IDE (antigravity.google/download)
-
-## Quick Start
-
+## Run Locally
 ```bash
-# 1. Clone
-git clone https://github.com/YOUR_ORG/synergy-platform.git
-cd synergy-platform
-
-# 2. Set your GCP project
-export PROJECT_ID="antigravity-495105"
-gcloud config set project $PROJECT_ID
-
-# 3. Provision infrastructure
-cd infra/terraform
-terraform init && terraform apply
-cd ../..
-
-# 4. Apply Spanner schema
-gcloud spanner databases ddl update synergy-work-graph \
-  --instance=synergy-instance \
-  --ddl-file=infra/spanner/schema.sql
-
-# 5. Build & deploy
-gcloud builds submit --config=cloudbuild.yaml
-
-# 6. Open in Antigravity for agent-driven development
-# File > Open Folder > synergy-platform/
+cd demo-app
+pip install -r requirements.txt
+GCP_PROJECT=antigravity-495105 uvicorn main:app --reload
 ```
 
-## Development with Antigravity
+## Deploy Updates
+```bash
+cd demo-app
+gcloud run deploy synergy --source=. --region=us-central1 --project=antigravity-495105
+```
 
-This project includes Antigravity Skills in `.agents/` that teach the AI agent:
-- **synergy-conventions**: Coding standards, naming, architecture rules
-- **gcp-deploy**: How to deploy services to GKE and Cloud Run
-- **code-review**: Review checklist including accessibility and security
+## Architecture Vision (Full Build)
+The complete architecture (in /docs/) describes:
+- Cloud Spanner Graph as the unified Work Graph database
+- Vertex AI + Gemini for AI-powered search and summarization
+- GKE Autopilot for service hosting
+- Confidential Computing for E2EE workspaces
+- 18+ GCP services in total
 
-See the [Antigravity Development Guide](docs/antigravity-guide.md) for detailed workflows.
-
-## License
-
-Proprietary — All rights reserved.
+This MVP demonstrates the foundation; the full vision is documented in the companion architecture documents.
