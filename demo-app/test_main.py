@@ -100,3 +100,22 @@ def test_task_status_limited_to_literal_values():
             json={"title": "Test", "owner": "a", "status": invalid}
         )
         assert response.status_code == 422
+
+
+def test_search_endpoint_validates_query():
+    """Search must reject too-short queries."""
+    response = _client().post("/api/search", json={"query": "x"})
+    assert response.status_code == 422
+
+
+def test_promote_endpoint_validates_input():
+    """Promote endpoint requires all fields."""
+    response = _client().post("/api/promote", json={"message_id": "abc"})
+    assert response.status_code == 422
+
+
+def test_sync_version_endpoint_returns_version():
+    """Sync version endpoint provides a fingerprint."""
+    response = _client().get("/api/sync/version")
+    assert response.status_code == 200
+    assert "version" in response.json()
